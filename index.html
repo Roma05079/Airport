@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>AIRPORT</title>
+<meta name="claude:search" content="Игра AIRPORT: вы офицер контроля в аэропорту. Проверяйте паспорт, билет, штамп и слова пассажира, просвечивайте багаж сканером (опасные вещи светятся красным), затем решайте: отправить в полёт или в тюрьму. Вся графика нарисована векторно, без эмодзи. За окнами взлетают самолёты, в зале ходит толпа.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#1b2230;--ink:#eef2f7;--card:#f6f1e3;--cardink:#2b2b2b;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+#scene{position:relative;flex:0 0 44%;overflow:hidden;background:#cfeaff}
+#sky{position:absolute;inset:0 0 42% 0;overflow:hidden;background:linear-gradient(#6fbdf0,#d6eeff)}
+#sky:before{content:"";position:absolute;left:0;right:0;bottom:0;height:20%;background:#6d7078}
+.cloud{position:absolute;animation:cl 60s linear infinite}
+@keyframes cl{from{transform:translateX(-120px)}to{transform:translateX(120vw)}}
+.pl{position:absolute;left:0;bottom:12%;width:90px;animation:tk 14s ease-in infinite}
+@keyframes tk{0%{transform:translate(-100px,0) rotate(0)}30%{transform:translate(40vw,0) rotate(0)}40%{transform:translate(52vw,-8px) rotate(-12deg)}100%{transform:translate(110vw,-130px) rotate(-14deg) scale(.5)}}
+.ld{position:absolute;right:0;top:0;width:90px;animation:ld 16s ease-out infinite}
+@keyframes ld{0%{transform:translate(100px,-20px) scaleX(-1) rotate(10deg) scale(.5)}70%{transform:translate(-40vw,70px) scaleX(-1) rotate(8deg)}85%{transform:translate(-70vw,86px) scaleX(-1) rotate(0)}100%{transform:translate(-115vw,88px) scaleX(-1) rotate(0)}}
+#glass{position:absolute;inset:0 0 42% 0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(16.66% - 5px),#3a4152 calc(16.66% - 5px) 16.66%);border-bottom:8px solid #3a4152}
+#hall{position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(#d9d5cc,#bdb7a8)}
+.f{position:absolute}
+.sign{position:absolute;background:#222;color:#ffd24a;padding:2px 8px;border-radius:4px;font:bold 11px monospace;letter-spacing:1px;top:3px}
+.w{position:absolute;white-space:nowrap;display:flex;align-items:flex-end;gap:2px;animation:wk linear infinite}
+@keyframes wk{from{left:-8%}to{left:104%}}
+.w.l{animation-name:wkl}.w.l svg{transform:scaleX(-1)}
+@keyframes wkl{from{left:104%}to{left:-8%}}
+.walk .lg{transform-box:fill-box;transform-origin:50% 0;animation:sw .5s ease-in-out infinite alternate}
+.walk .lg.b{animation-direction:alternate-reverse}
+@keyframes sw{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+#grp{position:absolute;bottom:2%;left:-20%;width:0;height:165px;z-index:5;transition:left 2.2s ease-in-out}
+.pp{position:absolute;bottom:0;margin-left:-45px;transition:transform 1.6s ease-in-out,opacity .6s}
+.guard{opacity:0}
+.sp{position:absolute;bottom:100%;left:0;transform:translateX(-50%);background:#fff;color:#222;border-radius:10px;padding:6px 10px;font-size:13px;width:230px;text-align:center;box-shadow:0 2px 8px #0004;display:none;z-index:9}
+#desk{flex:1;position:relative;background:linear-gradient(#5a4632,#3d2e20);border-top:6px solid #2a1f15;padding:10px;display:flex;gap:10px;min-height:0}
+#docs{flex:1;display:flex;gap:10px;flex-wrap:wrap;align-content:flex-start;overflow:auto}
+.doc{background:var(--card);color:var(--cardink);border-radius:6px;padding:10px 12px;width:230px;font-size:13px;line-height:1.5;box-shadow:0 3px 8px #0006}
+.doc h4{margin:0 0 4px;font-size:12px;letter-spacing:1px;color:#8a2a2a;border-bottom:1px solid #bbb}
+.doc b{color:#111}.ok{color:#176b2c;font-weight:700}.no{color:#a41f1f;font-weight:700}
+.stamp{display:inline-block;border:2px solid #1b4fa8;color:#1b4fa8;border-radius:50%;padding:6px 8px;font-weight:700;font-size:11px;transform:rotate(-12deg)}
+#side{width:260px;display:flex;flex-direction:column;gap:8px}
+#scan{flex:1;min-height:120px;border-radius:8px;border:3px solid #222;background:#8b6b4a;position:relative;overflow:hidden;transition:background .4s}
+#scan.on{background:#0a6fd0;box-shadow:inset 0 0 40px #5cf}
+#scan .lid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#e8d5b8;background:repeating-linear-gradient(45deg,#7b5c3d 0 10px,#85654a 10px 20px);transition:opacity .4s}
+#scan.on .lid{opacity:0}
+.it{position:absolute;opacity:0;transition:opacity .4s}
+#scan.on .it{opacity:.9;filter:drop-shadow(0 0 3px #bdf)}
+#scan.on .it.bad{opacity:1;filter:drop-shadow(0 0 5px red) drop-shadow(0 0 10px red);animation:pu .8s infinite alternate}
+@keyframes pu{to{filter:drop-shadow(0 0 2px red)}}
+button{font-weight:600;font-size:15px;font-family:inherit;border:0;border-radius:8px;padding:11px;cursor:pointer;color:#fff;background:#2c6fbb}
+button:active{transform:scale(.97)}.fin{background:#6b4aa8}
+#veil{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:20;text-align:center}
+#veil h1{font-size:clamp(24px,5vw,44px);margin:0}
+#veil div{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+#veil button{font-size:20px;padding:16px 26px}
+.red{background:#c62828}.grn{background:#2e9e45}
+#cnt{position:absolute;top:8px;right:12px;z-index:6;font:bold 12px monospace;background:#0007;color:#fff;padding:3px 8px;border-radius:4px}
+@media(max-width:700px){#desk{flex-direction:column}#side{width:auto;flex-direction:row;height:110px}#scan{flex:1}.doc{width:46%}}
+</style></head><body>
+<div id="scene"><div id="cnt"></div><div id="sky"></div><div id="glass"></div><div id="hall"></div><div id="grp"></div></div>
+<div id="desk">
+<div id="docs"></div>
+<div id="side"><div id="scan"></div><button id="bg">Багаж (сканер)</button><button id="fn" class="fin">Закончить проверку</button></div>
+<div id="veil"><h1>А теперь в реальной жизни</h1><div><button class="red" id="jail">Посадить в тюрьму</button><button class="grn" id="fly">Отправить в полёт</button></div></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),R=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a);
+// ---------- иконки предметов (векторные) ----------
+function ico(t,c){const s='stroke="#123" stroke-width="1.5" stroke-linejoin="round"';const D={
+S:`<path d="M10 8l6-3q4 4 8 0l6 3 5 8-5 3v15H10V19l-5-3z" fill="${c}" ${s}/>`,
+O:`<path d="M4 24h14l4-6 4 6 10 4v6H4z" fill="${c}" ${s}/><rect x="4" y="33" width="32" height="3" fill="#222"/>`,
+B:`<rect x="9" y="5" width="22" height="30" rx="2" fill="${c}" ${s}/><path d="M13 5v30M17 12h10M17 17h10" stroke="#fff" stroke-width="1.5"/>`,
+P:`<rect x="12" y="3" width="16" height="34" rx="3" fill="#222" ${s}/><rect x="14" y="8" width="12" height="22" fill="${c}"/>`,
+L:`<rect x="17" y="3" width="6" height="8" fill="#555" ${s}/><rect x="13" y="10" width="14" height="26" rx="4" fill="${c}" ${s}/><rect x="13" y="18" width="14" height="8" fill="#fff8"/>`,
+F:`<circle cx="20" cy="23" r="13" fill="${c}" ${s}/><path d="M20 10q2-6 8-6q-1 6-8 6" fill="#3a3" ${s}/>`,
+X:`<rect x="5" y="13" width="30" height="22" fill="${c}" ${s}/><path d="M20 13v22M5 22h30" stroke="#fff" stroke-width="3"/><path d="M20 13q-8-9-10 0M20 13q8-9 10 0" fill="none" stroke="#fff" stroke-width="2"/>`,
+U:`<rect x="4" y="15" width="28" height="11" rx="5" fill="${c}" ${s}/><rect x="32" y="17" width="5" height="7" fill="#999" ${s}/>`,
+H:`<path d="M13 16q0-10 7-10t7 10" fill="none" ${s} stroke-width="2"/><rect x="6" y="15" width="28" height="20" rx="4" fill="${c}" ${s}/>`,
+T:`<ellipse cx="20" cy="27" rx="17" ry="5" fill="${c}" ${s}/><path d="M9 26q0-16 11-16t11 16z" fill="${c}" ${s}/>`,
+G:`<circle cx="11" cy="22" r="7" fill="${c}9" ${s}/><circle cx="29" cy="22" r="7" fill="${c}9" ${s}/><path d="M18 21q2-3 4 0" fill="none" ${s}/>`,
+A:`<circle cx="20" cy="20" r="14" fill="${c}" ${s}/><path d="M6 20q14 8 28 0M20 6q-8 14 0 28" fill="none" stroke="#fff" stroke-width="1.5"/>`,
+K:`<circle cx="11" cy="14" r="7" fill="none" stroke="${c}" stroke-width="4"/><path d="M15 19l18 16M27 29l4-4M31 33l4-4" stroke="${c}" stroke-width="4" fill="none"/>`,
+J:`<rect x="9" y="8" width="22" height="5" fill="#bbb" ${s}/><rect x="8" y="13" width="24" height="23" rx="4" fill="${c}" ${s}/><rect x="12" y="20" width="16" height="9" fill="#fff9"/>`,
+C:`<rect x="7" y="8" width="26" height="18" rx="2" fill="#333" ${s}/><rect x="9" y="10" width="22" height="14" fill="${c}"/><path d="M3 29h34l-3 5H6z" fill="#999" ${s}/>`,
+M:`<path d="M3 21Q20-4 37 21z" fill="${c}" ${s}/><path d="M20 21v13q0 4 4 4" fill="none" ${s} stroke-width="2"/>`,
+g:`<rect x="3" y="10" width="32" height="9" rx="2" fill="#444" ${s}/><path d="M8 19h10l-2 15H8z" fill="#222" ${s}/>`,
+k:`<path d="M14 26L33 6l2 2L18 30z" fill="#cfd8dc" ${s}/><rect x="3" y="28" width="14" height="6" rx="2" transform="rotate(-45 10 31)" fill="#5d4037" ${s}/>`,
+w:`<path d="M8 32L34 4l2 2L12 35z" fill="#dde" ${s}/><rect x="5" y="28" width="12" height="3" transform="rotate(-50 10 30)" fill="#a80" ${s}/>`,
+b:`<circle cx="18" cy="24" r="13" fill="#222" ${s}/><path d="M26 13l5-6" stroke="#a63" stroke-width="3"/><circle cx="33" cy="6" r="3" fill="#fb0"/>`,
+n:`<ellipse cx="20" cy="24" rx="11" ry="13" fill="#4a6b2f" ${s}/><rect x="16" y="6" width="9" height="6" fill="#777" ${s}/><path d="M25 8q8-2 8 4" fill="none" stroke="#999" stroke-width="2"/><path d="M10 20h20M10 28h20" stroke="#2a3d18"/>`,
+d:`<rect x="6" y="14" width="9" height="22" fill="#c62828" ${s}/><rect x="16" y="14" width="9" height="22" fill="#c62828" ${s}/><rect x="26" y="14" width="9" height="22" fill="#c62828" ${s}/><path d="M4 24h32" stroke="#fd0" stroke-width="3"/><path d="M20 14q0-8 8-8" stroke="#555" stroke-width="2" fill="none"/>`,
+m:`<rect x="4" y="12" width="32" height="18" fill="#7cb342" ${s}/><rect x="4" y="9" width="32" height="18" fill="#9ccc65" ${s}/><rect x="16" y="9" width="8" height="18" fill="#fff8"/><text x="20" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#1b5e20">$</text>`,
+c:`<circle cx="14" cy="26" r="10" fill="#ffca28" ${s}/><circle cx="26" cy="16" r="10" fill="#ffd54f" ${s}/><circle cx="26" cy="16" r="6" fill="none" stroke="#b8860b"/>`,
+l:`<path d="M14 6h12l-3 7q10 6 10 16q0 7-13 7t-13-7q0-10 10-16z" fill="#a1887f" ${s}/><text x="20" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">$</text>`,
+j:`<path d="M8 14l5-7h14l5 7-12 21z" fill="#4fc3f7" ${s}/><path d="M8 14h24M13 7l7 28M27 7l-7 28" stroke="#fff" fill="none"/>`,
+s:`<rect x="8" y="15" width="20" height="10" fill="#e3f2fd" ${s}/><rect x="10" y="17" width="10" height="6" fill="#e53935"/><path d="M28 20h10M4 20h4M4 14v12" stroke="#123" stroke-width="2"/>`,
+p:`<rect x="17" y="3" width="6" height="8" fill="#555" ${s}/><rect x="11" y="10" width="18" height="26" rx="5" fill="#6a1b9a" ${s}/><path d="M16 17l8 10M24 17l-8 10" stroke="#fff" stroke-width="2.5"/>`,
+a:`<path d="M20 4v34" stroke="#6d4c41" stroke-width="4"/><path d="M20 6q14-4 16 8q-2 10-16 6z" fill="#b0bec5" ${s}/>`,
+h:`<ellipse cx="9" cy="20" rx="7" ry="4" fill="none" stroke="#777" stroke-width="3"/><ellipse cx="20" cy="20" rx="7" ry="4" fill="none" stroke="#999" stroke-width="3"/><ellipse cx="31" cy="20" rx="7" ry="4" fill="none" stroke="#777" stroke-width="3"/>`,
+z:`<path d="M6 30q6-14 12-4t14-6" fill="none" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/><circle cx="33" cy="19" r="4" fill="#2e7d32"/><circle cx="34" cy="18" r="1" fill="#fff"/>`,
+r:`<path d="M20 2q9 8 7 24H13Q11 10 20 2z" fill="#eceff1" ${s}/><circle cx="20" cy="14" r="3" fill="#29b6f6"/><path d="M13 20l-6 10 6-3zM27 20l6 10-6-3z" fill="#e53935" ${s}/><path d="M16 28h8l-4 9z" fill="#ff9800"/>`,
+x:`<path d="M20 3L37 34H3z" fill="#fdd835" ${s}/><rect x="18.5" y="13" width="3" height="11" fill="#222"/><circle cx="20" cy="28" r="2" fill="#222"/>`,
+q:`<rect x="4" y="9" width="26" height="17" rx="2" fill="#5c6bc0" ${s}/><rect x="10" y="17" width="26" height="17" rx="2" fill="#ef5350" ${s}/><rect x="13" y="22" width="8" height="5" fill="#ffd54f"/>`};
+return `<svg viewBox="0 0 40 40" width="38" height="38">${D[t]}</svg>`}
+const pg=s=>s.split(",").map(x=>({t:x[0],c:"#"+x.slice(1,4),n:x.slice(5)}));
+const GOOD=pg("Se44 футболка,S25a джинсы,S556 куртка,Sc39 платье,Se82 шарф,S84b свитер,S6bc пижама,Saaa носки,S3a7 шорты,Sa52 перчатки,Seee рубашка,S4bd полотенце,O468 кроссовки,O532 туфли,O642 ботинки,Of93 шлёпанцы,Od6a балетки,O345 сапоги,O9ab тапочки,Oc96 сандалии,Ba33 книга,B36a блокнот,B3a6 ежедневник,Be8a журнал,B8bc карта города,B6a4 путеводитель,B55a словарь,Bca4 папка,B945 фотоальбом,B4aa разговорник,P4af телефон,P6c8 планшет,Pf5a плеер,Pfb3 пауэрбанк,P99a пульт,P3cf фитнес-браслет,Pbbb калькулятор,P8d6 электронная книга,L6ae шампунь,Ld8b духи,Lfc8 лосьон,L8df вода,Lf92 сок,Laaa термос,Leef молоко,Lf37 лак для ногтей,L7b5 чай в бутылке,Lfda крем для рук,Fe33 яблоко,Ff90 апельсин,F9c3 груша,Ffe3 лимон,Ffa7 персик,Fd32 помидор,F639 слива,F6c3 лайм,F8b4 киви,X3a8 подарок,Xdb8 печенье,X94f конфеты,X753 шоколад,Xf8a торт,X6a6 пачка чая,X5bd игрушка,Xfa3 пазл,X876 шахматы,X4b6 настольная игра,Xc47 коробка конфет,X59c набор красок,U5cd зубная паста,Ud36 помада,Ufc6 тюбик крема,Udb7 батон,U3bd зубная щётка,U96a расчёска,Ufc3 карандаш,U36c ручка,Ha63 сумочка,Hc8a косметичка,H864 кошелёк пустой,H4a8 пенал,H6a3 рюкзачок,Hddd пакет,H59a несессер,Tc33 кепка,T975 шляпа,Tec8 панама,T33a берет,T6a9 шапка,G69c очки солнечные,G9c6 очки для чтения,G3ae маска для плавания,Af60 мяч,Ae83 баскетбольный мяч,Aeee воланчик,A7c7 мячик для йоги,Ac6d клубок,K999 ключи,Kaa4 замок,Ke55 брелок,K38b флешка,C468 ноутбук,C888 колонка,M36c зонт,Jfb2 мёд,Jc24 варенье,Ja35 джем");
+const BAD=pg("g000 пистолет,g000 револьвер,g000 автомат,g000 обрез,k000 нож,k000 кинжал,k000 кастет,k000 мачете,k000 нож-бабочка,w000 меч,w000 сабля,b000 бомба,b000 мина,b000 детонатор,n000 граната,n000 дымовая шашка,d000 динамит,d000 взрывчатка,d000 тротиловые шашки,m000 пачка долларов,m000 пачка евро,m000 пачка фунтов,m000 пачка иен,m000 горы наличных,m000 конверт с взяткой,c000 золотые монеты,c000 золотой слиток,l000 мешок денег,j000 бриллианты,j000 краденый рубин,s000 шприц,s000 ампулы наркотика,p000 яд,p000 ядовитая жидкость,p000 кислота,p000 бензин,a000 топор,a000 пила,a000 кирка,h000 цепи,h000 наручники,z000 змея,z000 ядовитая ящерица,r000 мини-ракета,x000 радиоактивный материал,x000 биоопасный контейнер,x000 образцы вируса,x000 глушилка,x000 порошок наркотик,q000 краденые карты");
+// ---------- люди ----------
+const SK=["#f1c8a0","#e0a97c","#c68a5b","#8d5a3b","#f6d6b8"],HR=["#2b1b10","#5a3a1c","#c9a24a","#111","#8a8a8a","#a33"],CL=["#c0392b","#2980b9","#27ae60","#8e44ad","#e67e22","#16a085","#d35400","#34495e","#e84393"],BC=["#8e44ad","#c0392b","#2c3e50","#16a085","#e67e22","#555"];
+function look(f,o={}){return{f,skin:R(SK),hair:R(HR),top:R(CL),bot:R(["#2c3e50","#34495e","#555","#6d4c41","#1f3a5f"]),bc:R(BC),bag:R(["suit","pack","none","suit"]),...o}}
+function ppl(o,sc=1){const{f,skin,hair,top,bot,bc,bag,guard}=o;
+return `<svg width="${64*sc}" height="${110*sc}" viewBox="0 0 64 110">
+${bag=="pack"?`<rect x="6" y="34" width="14" height="28" rx="5" fill="${bc}"/>`:""}
+<g class="lg a"><rect x="17" y="62" width="10" height="38" rx="3" fill="${bot}"/><rect x="15" y="98" width="14" height="7" rx="3" fill="#222"/></g>
+<g class="lg b"><rect x="31" y="62" width="10" height="38" rx="3" fill="${bot}"/><rect x="29" y="98" width="14" height="7" rx="3" fill="#222"/></g>
+${f?`<polygon points="14,60 44,60 50,86 8,86" fill="${top}"/>`:""}
+<rect x="8" y="33" width="9" height="30" rx="4" fill="${top}"/><rect x="41" y="33" width="9" height="30" rx="4" fill="${top}"/>
+<circle cx="12" cy="65" r="4" fill="${skin}"/><circle cx="46" cy="65" r="4" fill="${skin}"/>
+<rect x="14" y="30" width="30" height="38" rx="9" fill="${top}"/>
+${guard?`<circle cx="37" cy="42" r="3" fill="#ffc107"/><rect x="14" y="58" width="30" height="4" fill="#0a1233"/>`:""}
+<rect x="25" y="26" width="8" height="8" fill="${skin}"/>
+${f?`<rect x="15" y="12" width="6" height="26" rx="3" fill="${hair}"/><rect x="37" y="12" width="6" height="26" rx="3" fill="${hair}"/>`:""}
+<circle cx="29" cy="18" r="12" fill="${skin}"/>
+<path d="M17 17A12 12 0 0 1 41 17Q35 10 29 12Q22 10 17 17Z" fill="${hair}"/>
+<circle cx="25" cy="19" r="1.3" fill="#222"/><circle cx="33" cy="19" r="1.3" fill="#222"/><path d="M26 24q3 2 6 0" stroke="#722" fill="none"/>
+${guard?`<path d="M15 12h28v-3q-14-9-28 0z" fill="#12214f"/><rect x="13" y="11" width="32" height="4" fill="#0a1233"/><circle cx="29" cy="8" r="2" fill="#ffc107"/>`:""}
+${bag=="suit"?`<path d="M50 84v-5h8v5" stroke="#222" stroke-width="2" fill="none"/><rect x="45" y="84" width="17" height="21" rx="3" fill="${bc}"/><rect x="47" y="104" width="3" height="3"/><rect x="57" y="104" width="3" height="3"/>`:""}</svg>`}
+// ---------- мебель и окружение ----------
+const plane=`<svg viewBox="0 0 120 40"><path d="M8 14L2 2h18l8 11z" fill="#c0392b" stroke="#889"/><path d="M5 20Q5 12 25 12H95Q118 14 118 20Q118 26 95 28H25Q5 28 5 20Z" fill="#f4f6f8" stroke="#889"/><path d="M52 20L36 38h22l26-18z" fill="#b8c4d0" stroke="#889"/><path d="M100 14q14 1 16 6h-18z" fill="#4aa3df"/><g fill="#4aa3df"><circle cx="30" cy="19" r="2"/><circle cx="40" cy="19" r="2"/><circle cx="50" cy="19" r="2"/><circle cx="60" cy="19" r="2"/><circle cx="70" cy="19" r="2"/><circle cx="80" cy="19" r="2"/></g></svg>`;
+const cloud=w=>`<svg width="${w}" height="${w*.45}" viewBox="0 0 90 40"><g fill="#fff"><circle cx="25" cy="25" r="12"/><circle cx="45" cy="18" r="16"/><circle cx="65" cy="25" r="12"/><rect x="25" y="25" width="40" height="12"/></g></svg>`;
+const chair=`<svg width="30" height="36" viewBox="0 0 30 36"><rect x="4" y="2" width="22" height="14" rx="3" fill="#2f5f9f"/><rect x="2" y="16" width="26" height="8" rx="2" fill="#3a74c0"/><rect x="5" y="24" width="3" height="11" fill="#333"/><rect x="22" y="24" width="3" height="11" fill="#333"/></svg>`;
+const plant=`<svg width="34" height="50" viewBox="0 0 34 50"><path d="M8 34h18l-3 14H11z" fill="#a0522d"/><ellipse cx="17" cy="22" rx="6" ry="14" fill="#2e8b3f"/><ellipse cx="8" cy="26" rx="5" ry="11" fill="#3aa04f" transform="rotate(-25 8 26)"/><ellipse cx="26" cy="26" rx="5" ry="11" fill="#3aa04f" transform="rotate(25 26 26)"/></svg>`;
+const stand=(c1,c2,label)=>`<svg width="104" height="80" viewBox="0 0 104 80"><rect x="4" y="46" width="96" height="32" fill="#7b4b2a"/><rect x="2" y="42" width="100" height="6" fill="#a8693a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${4+i*16}" y="8" width="16" height="18" fill="${i%2?c2:c1}"/>`).join("")}<rect x="12" y="32" width="8" height="10" fill="#fff"/><rect x="26" y="34" width="8" height="8" fill="#fff"/><rect x="70" y="30" width="22" height="12" fill="#ccd"/><text x="52" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#fde9c9">${label}</text></svg>`;
+const board=`<svg width="80" height="46" viewBox="0 0 80 46"><rect width="80" height="46" rx="3" fill="#10151f"/><g fill="#ffd24a"><rect x="6" y="7" width="40" height="4"/><rect x="6" y="18" width="52" height="4"/><rect x="6" y="29" width="34" height="4"/></g><g fill="#6f6"><rect x="62" y="7" width="12" height="4"/><rect x="62" y="29" width="12" height="4"/></g></svg>`;
+const sky=$("#sky"),H=$("#hall");
+for(let i=0;i<5;i++)sky.insertAdjacentHTML("beforeend",`<div class="cloud" style="top:${rnd(2,40)}%;animation-delay:-${rnd(0,60)}s">${cloud(rnd(70,120))}</div>`);
+for(let i=0;i<2;i++)sky.insertAdjacentHTML("beforeend",`<div class="pl" style="animation-delay:-${i*7}s">${plane}</div><div class="ld" style="animation-delay:-${i*8+3}s">${plane}</div>`);
+const put=(h,l,t)=>H.insertAdjacentHTML("beforeend",`<div class="f" style="left:${l}%;top:${t}px">${h}</div>`);
+H.insertAdjacentHTML("beforeend",`<div class="sign" style="left:4%">CAFE</div><div class="sign" style="left:38%">GATE 7  &gt;&gt;</div><div class="sign" style="left:70%">FOOD</div>`);
+put(stand("#d33","#fff","CAFE"),3,18);put(stand("#f9a825","#1565c0","FOOD"),70,18);put(board,40,20);
+[18,24,55,61].forEach(l=>put(chair,l,40));put(plant,13,28);put(plant,92,28);put(plant,50,28);
+for(let i=0;i<15;i++){const k=Math.random()<.5?"l":"r",t=Math.random(),pair=Math.random()<.2;
+ let h=t<.2?ppl(look(Math.random()<.5,{bag:"none"}),.36):ppl(look(Math.random()<.5),.58);
+ if(pair)h=ppl(look(Math.random()<.5,{bag:"suit"}),.58)+ppl(look(false,{bag:"none"}),.36);
+ H.insertAdjacentHTML("beforeend",`<div class="w walk ${k}" style="bottom:${rnd(2,50)}px;animation-duration:${rnd(14,34)}s;animation-delay:-${rnd(0,30)}s">${h}</div>`)}
+// ---------- игра ----------
+const MN="Иван,Пётр,Алексей,Дмитрий,Сергей,Максим,Артём,Михаил,Николай,Олег".split(","),MS="Петров,Иванов,Смирнов,Кузнецов,Волков,Соколов,Лебедев,Орлов,Зайцев,Морозов".split(",");
+const FN="Анна,Мария,Елена,Ольга,Наталья,Ирина,Светлана,Дарья,Юлия,Вера".split(","),FS="Петрова,Иванова,Смирнова,Кузнецова,Волкова,Соколова,Лебедева,Орлова,Зайцева,Морозова".split(",");
+const CT="Москва,Казань,Самара,Омск,Тверь,Тула,Пермь,Уфа,Псков,Томск,Сочи,Курск".split(","),DS="Париж,Рим,Токио,Дубай,Лондон,Стамбул,Берлин,Мадрид".split(",");
+let P,n=0,scanOn=false;const grp=$("#grp");
+function gen(){
+ const f=Math.random()<.5,g=f?[FN,FS]:[MN,MS];
+ const name=R(g[0]),sur=R(g[1]),city=R(CT);
+ const p={f,name,sur,city,fl:"SU"+(100+Math.random()*899|0),dest:R(DS),stamp:Math.random()>.18,allow:Math.random()>.18,pn:name,ps:sur,pc:city,tn:name,ts:sur,sn:name,ss:sur,sc:city};
+ if(Math.random()<.4){const m=R(["pn","ps","pc","tn","ts","sn","ss","sc"]),k=m[1]=="n"?0:m[1]=="s"?1:2;
+  let o=k<2?R(g[k]):R(CT);if(o==[name,sur,city][k])o+="а";p[m]=o}
+ const k=4+(Math.random()*4|0),items=[];
+ for(let i=0;i<k;i++)items.push({it:R(GOOD),bad:false});
+ if(Math.random()<.45)for(let i=0,c=1+(Math.random()*2|0);i<c;i++)items[i]={it:R(BAD),bad:true};
+ p.items=items.sort(()=>Math.random()-.5);p.look=look(f,{bag:"suit",top:R(CL)});return p}
+function next(){
+ n++;$("#cnt").textContent="Пассажир №"+n;P=gen();scanOn=false;
+ $("#bg").textContent="Багаж (сканер)";$("#docs").innerHTML="";$("#veil").style.display="none";
+ $("#scan").className="";$("#scan").innerHTML=`<div class="lid">Багаж закрыт</div>`+P.items.map((o,i)=>`<div class="it ${o.bad?"bad":""}" title="${o.it.n}" style="left:${6+(i%4)*23}%;top:${8+(i/4|0)*44+rnd(-3,6)}%;transform:rotate(${rnd(-30,30)|0}deg)">${ico(o.it.t,o.it.c)}</div>`).join("");
+ grp.style.transition="none";grp.style.left="-20%";
+ grp.innerHTML=`<div class="pp">${ppl(P.look,1.5)}</div><div class="sp" id="sp"></div>`;
+ grp.classList.add("walk");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{grp.style.transition="left 2.4s ease-out";grp.style.left="50%"}));
+ setTimeout(()=>{grp.classList.remove("walk");show()},2500)}
+function show(){
+ const sp=$("#sp");sp.style.display="block";
+ sp.innerHTML=`Здравствуйте! Меня зовут <b>${P.sn} ${P.ss}</b>, я живу в городе <b>${P.sc}</b>. Лечу в ${P.dest}.`;
+ $("#docs").innerHTML=`<div class="doc"><h4>ПАСПОРТ</h4>Имя: <b>${P.pn}</b><br>Фамилия: <b>${P.ps}</b><br>Город проживания: <b>${P.pc}</b><br>Штамп: ${P.stamp?'<span class="stamp">ПРОВЕРЕНО</span>':'<span class="no">нет штампа</span>'}</div>
+ <div class="doc"><h4>АВИАБИЛЕТ</h4>Имя: <b>${P.tn}</b><br>Фамилия: <b>${P.ts}</b><br>Рейс: <b>${P.fl}</b> → <b>${P.dest}</b><br>Разрешение на вылет: ${P.allow?'<span class="ok">ЕСТЬ</span>':'<span class="no">НЕТ</span>'}</div>`}
+$("#bg").onclick=()=>{scanOn=!scanOn;$("#scan").classList.toggle("on",scanOn);$("#bg").textContent=scanOn?"Закрыть сканер":"Багаж (сканер)"};
+$("#fn").onclick=()=>{$("#sp").style.display="none";$("#veil").style.display="flex"};
+$("#fly").onclick=()=>{$("#veil").style.display="none";$("#sp").style.display="none";grp.classList.add("walk");grp.style.transition="left 2.6s ease-in";grp.style.left="120%";setTimeout(next,2900)};
+$("#jail").onclick=()=>{$("#veil").style.display="none";$("#sp").style.display="none";
+ const gd=look(false,{top:"#1d2f6f",bot:"#12214f",bag:"none",guard:1});
+ grp.insertAdjacentHTML("beforeend",[-95,95].map(x=>`<div class="pp guard" style="left:${x}px">${ppl({...gd,skin:R(SK)},1.5)}</div>`).join(""));
+ const g=[...grp.querySelectorAll(".guard")];g.forEach((e,i)=>{e.style.transform=`translateX(${i?300:-300}px)`});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{grp.classList.add("walk");g.forEach(e=>{e.style.opacity=1;e.style.transform="translateX(0)"})}));
+ setTimeout(()=>grp.classList.remove("walk"),1700);
+ setTimeout(()=>{grp.classList.add("walk");grp.style.transition="left 3s ease-in";grp.style.left="-25%"},2100);
+ setTimeout(next,5400)};
+next();
+</script></body></html>
