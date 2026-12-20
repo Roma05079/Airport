@@ -41,10 +41,10 @@ body{background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Aria
 #scan.on{background:#0a6fd0;box-shadow:inset 0 0 40px #5cf}
 #scan .lid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#e8d5b8;background:repeating-linear-gradient(45deg,#7b5c3d 0 10px,#85654a 10px 20px);transition:opacity .4s}
 #scan.on .lid{opacity:0}
-.case{position:absolute;inset:8px;border:2px dashed transparent;border-radius:10px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 8px;transition:border-color .4s}#scan.on .case{border-color:#9df}#scan.on:after{content:"";position:absolute;left:0;right:0;height:3px;background:#8ff;box-shadow:0 0 12px #8ff;animation:sl 2.4s linear infinite}@keyframes sl{from{top:0}to{top:100%}}.it{opacity:0;transition:opacity .4s;display:flex;flex-direction:column;align-items:center;width:62px;font-size:9px;line-height:1.1;text-align:center;color:#cfe8ff}.it svg{width:44px;height:44px}
-#scan.on .it{opacity:.95}#scan.on .it svg{filter:drop-shadow(0 0 3px #bdf)}
-#scan.on .it.bad{color:#ff9a9a;font-weight:700}#scan.on .it.bad svg{filter:drop-shadow(0 0 5px red) drop-shadow(0 0 10px red);animation:pu .8s infinite alternate}
-@keyframes pu{to{filter:drop-shadow(0 0 2px red)}}
+.case{position:absolute;inset:8px;border:2px dashed transparent;border-radius:10px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4px 8px;transition:border-color .4s}#scan.on .case{border-color:#9df}#scan.on:after{content:"";position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(transparent 48%,#bff 49.5%,transparent 51%);will-change:transform;animation:sl 2.6s linear infinite;pointer-events:none}@keyframes sl{from{transform:translateY(-50%)}to{transform:translateY(50%)}}.it{position:relative;opacity:0;transition:opacity .4s;display:flex;flex-direction:column;align-items:center;width:62px;font-size:9px;line-height:1.1;text-align:center;color:#cfe8ff}.it svg{width:44px;height:44px}
+#scan.on .it{opacity:.95}
+#scan.on .it.bad{color:#ff9a9a;font-weight:700}#scan.on .it.bad svg{filter:drop-shadow(0 0 6px red)}.it.bad:before{content:"";position:absolute;width:64px;height:64px;left:50%;margin-left:-32px;top:-10px;border-radius:50%;background:radial-gradient(#f00a,transparent 70%);opacity:0}#scan.on .it.bad:before{animation:pu .8s infinite alternate}.scanning .w .lg{animation:none}
+@keyframes pu{from{opacity:.2}to{opacity:1}}
 button{font-weight:600;font-size:15px;font-family:inherit;border:0;border-radius:8px;padding:11px;cursor:pointer;color:#fff;background:#2c6fbb}
 button:active{transform:scale(.97)}.fin{background:#6b4aa8}
 #veil{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:20;text-align:center}
@@ -54,8 +54,20 @@ button:active{transform:scale(.97)}.fin{background:#6b4aa8}
 .red{background:#c62828}.grn{background:#2e9e45}
 #cnt{position:absolute;top:8px;right:12px;z-index:6;font:bold 12px monospace;background:#0007;color:#fff;padding:3px 8px;border-radius:4px}
 @media(max-width:700px){#scene{flex-basis:38%}#desk{flex-direction:column;overflow:auto;padding:8px}#docs{flex:none;overflow:visible;flex-wrap:nowrap}#docs .doc{flex:1;width:auto;min-width:0;font-size:12px;padding:8px}#side{width:auto;flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}#scan{grid-column:1/-1;flex:none;height:200px}}
+#tvb{position:absolute;top:8px;left:12px;z-index:8;padding:4px 12px;font-size:12px;background:#0007}
+.tv #tvb{font-size:20px;padding:8px 18px}
+.tv #scene{flex-basis:56%}.tv #sky,.tv #glass{bottom:46%}.tv #hall{height:46%}
+.tv .pl,.tv .ld{width:210px}
+.tv .f{transform:scale(1.7);transform-origin:left top}.tv .sign{transform:scale(1.6);transform-origin:left top}
+.tv .w{transform:scale(1.8);transform-origin:left bottom}.tv .w:nth-child(3n){display:none}
+.tv #grp{transform:scale(1.8);transform-origin:left bottom}
+.tv #desk{padding:20px;gap:20px}.tv #docs{gap:20px}
+.tv .doc{width:380px;font-size:21px;padding:18px 22px;line-height:1.6}.tv .doc h4{font-size:16px}.tv .stamp{font-size:15px;padding:8px 10px}
+.tv #side{width:560px;gap:14px}.tv button{font-size:26px;padding:22px}
+.tv #veil h1{font-size:64px}.tv #veil button{font-size:30px;padding:24px 40px}
+.tv .it{width:100px;font-size:14px}.tv .it svg{width:70px;height:70px}.tv .case{gap:8px 14px}.tv #cnt{font-size:22px;padding:6px 14px}
 </style></head><body>
-<div id="scene"><div id="cnt"></div><div id="sky"></div><div id="glass"></div><div id="hall"></div><div id="grp"></div></div>
+<div id="scene"><button id="tvb">TV</button><div id="cnt"></div><div id="sky"></div><div id="glass"></div><div id="hall"></div><div id="grp"></div></div>
 <div id="desk">
 <div id="docs"></div>
 <div id="side"><div id="scan"></div><button id="bg">Багаж (сканер)</button><button id="fn" class="fin">Закончить проверку</button></div>
@@ -132,7 +144,7 @@ const stand=(c1,c2,label)=>`<svg width="104" height="80" viewBox="0 0 104 80"><r
 const board=`<svg width="80" height="46" viewBox="0 0 80 46"><rect width="80" height="46" rx="3" fill="#10151f"/><g fill="#ffd24a"><rect x="6" y="7" width="40" height="4"/><rect x="6" y="18" width="52" height="4"/><rect x="6" y="29" width="34" height="4"/></g><g fill="#6f6"><rect x="62" y="7" width="12" height="4"/><rect x="62" y="29" width="12" height="4"/></g></svg>`;
 const sky=$("#sky"),H=$("#hall");
 for(let i=0;i<5;i++)sky.insertAdjacentHTML("beforeend",`<div class="cloud" style="top:${rnd(2,40)}%;animation-delay:-${rnd(0,60)}s">${cloud(rnd(70,120))}</div>`);
-for(let i=0;i<2;i++)sky.insertAdjacentHTML("beforeend",`<div class="pl" style="animation-delay:-${i*7}s">${plane}</div><div class="ld" style="animation-delay:-${i*8+3}s">${plane}</div>`);
+for(let i=0;i<3;i++)sky.insertAdjacentHTML("beforeend",`<div class="pl" style="animation-delay:-${i*4.7}s">${plane}</div><div class="ld" style="animation-delay:-${i*5.3+2}s">${plane}</div>`);
 const put=(h,l,t)=>H.insertAdjacentHTML("beforeend",`<div class="f" style="left:${l}%;top:${t}px">${h}</div>`);
 H.insertAdjacentHTML("beforeend",`<div class="sign" style="left:4%">CAFE</div><div class="sign" style="left:38%">GATE 7  &gt;&gt;</div><div class="sign" style="left:70%">FOOD</div>`);
 put(stand("#d33","#fff","CAFE"),3,18);put(stand("#f9a825","#1565c0","FOOD"),70,18);put(board,40,20);
@@ -145,7 +157,7 @@ for(let i=0;i<15;i++){const k=Math.random()<.5?"l":"r",t=Math.random(),pair=Math
 const MN="Иван,Пётр,Алексей,Дмитрий,Сергей,Максим,Артём,Михаил,Николай,Олег".split(","),MS="Петров,Иванов,Смирнов,Кузнецов,Волков,Соколов,Лебедев,Орлов,Зайцев,Морозов".split(",");
 const FN="Анна,Мария,Елена,Ольга,Наталья,Ирина,Светлана,Дарья,Юлия,Вера".split(","),FS="Петрова,Иванова,Смирнова,Кузнецова,Волкова,Соколова,Лебедева,Орлова,Зайцева,Морозова".split(",");
 const CT="Москва,Казань,Самара,Омск,Тверь,Тула,Пермь,Уфа,Псков,Томск,Сочи,Курск".split(","),DS="Париж,Рим,Токио,Дубай,Лондон,Стамбул,Берлин,Мадрид".split(",");
-let P,n=0,scanOn=false;const grp=$("#grp");
+let P,n=0,scanOn=false;$("#tvb").onclick=()=>{const t=document.body.classList.toggle("tv");try{localStorage.tv=t?1:""}catch(e){}};try{if(localStorage.tv)document.body.classList.add("tv")}catch(e){}const grp=$("#grp");
 function gen(){
  const f=Math.random()<.5,g=f?[FN,FS]:[MN,MS];
  const name=R(g[0]),sur=R(g[1]),city=R(CT);
@@ -157,7 +169,7 @@ function gen(){
  if(Math.random()<.45)for(let i=0,c=1+(Math.random()*2|0);i<c;i++)items[i]={it:R(BAD),bad:true};
  p.items=items.sort(()=>Math.random()-.5);p.look=look(f,{bag:"suit",top:R(CL)});return p}
 function next(){
- n++;$("#cnt").textContent="Пассажир №"+n;P=gen();scanOn=false;
+ n++;$("#cnt").textContent="Пассажир №"+n;P=gen();scanOn=false;document.body.classList.remove("scanning");
  $("#bg").textContent="Багаж (сканер)";$("#docs").innerHTML="";$("#veil").style.display="none";
  $("#scan").className="";$("#scan").innerHTML=`<div class="lid">Багаж закрыт</div>`+'<div class="case">'+P.items.map(o=>`<div class="it ${o.bad?"bad":""}">${ico(o.it.t,o.it.c)}<span>${o.it.n}</span></div>`).join("")+'</div>';
  grp.style.transition="none";grp.style.left="-20%";
@@ -170,7 +182,7 @@ function show(){
  
  $("#docs").innerHTML=`<div class="doc"><h4>ПАСПОРТ</h4>Имя: <b>${P.pn}</b><br>Фамилия: <b>${P.ps}</b><br>Город проживания: <b>${P.pc}</b><br>Штамп: ${P.stamp?'<span class="stamp">ПРОВЕРЕНО</span>':'<span class="no">нет штампа</span>'}</div>
  <div class="doc"><h4>АВИАБИЛЕТ</h4>Имя: <b>${P.tn}</b><br>Фамилия: <b>${P.ts}</b><br>Рейс: <b>${P.fl}</b> → <b>${P.dest}</b><br>Разрешение на вылет: ${P.allow?'<span class="ok">ЕСТЬ</span>':'<span class="no">НЕТ</span>'}</div>`}
-$("#bg").onclick=()=>{scanOn=!scanOn;$("#scan").classList.toggle("on",scanOn);$("#bg").textContent=scanOn?"Закрыть сканер":"Багаж (сканер)"};
+$("#bg").onclick=()=>{scanOn=!scanOn;$("#scan").classList.toggle("on",scanOn);document.body.classList.toggle("scanning",scanOn);$("#bg").textContent=scanOn?"Закрыть сканер":"Багаж (сканер)"};
 $("#fn").onclick=()=>{$("#sp").style.display="none";$("#veil").style.display="flex"};
 $("#fly").onclick=()=>{$("#veil").style.display="none";$("#sp").style.display="none";grp.classList.add("walk");grp.style.transition="left 2.6s ease-in";grp.style.left="120%";setTimeout(next,2900)};
 $("#jail").onclick=()=>{$("#veil").style.display="none";$("#sp").style.display="none";
